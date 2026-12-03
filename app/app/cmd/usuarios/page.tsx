@@ -67,7 +67,7 @@ export default async function CmdUsuariosPage({ searchParams }: { searchParams: 
                 </td>
                 <td className="px-4 py-3 text-slatey">{ROL_LABEL[u.rol as Rol] ?? u.rol}</td>
                 <td className="px-4 py-3">
-                  <UsuarioAcciones id={u.id} activo={u.activo} esYo={u.id === s.sub} />
+                  <UsuarioAcciones id={u.id} activo={u.activo} esYo={u.id === s.sub} nombre={u.nombre} />
                 </td>
               </tr>
             ))}

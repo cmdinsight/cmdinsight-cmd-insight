@@ -80,8 +80,11 @@ El Plan Club va incluido sin costo para clubes con cobertura médica CMD *durant
       búsqueda. Ficha del cliente con precio acordado (`Organizacion.precioMensual`), accesos
       (nueva contraseña, dar de baja, crear usuario de cualquier rol) y link de invitación.
       `/app/cmd/usuarios` busca usuarios de todos los clientes.
-- [ ] Recuperar contraseña: hoy no hay "olvidé mi contraseña" (depende de que salga el mail,
-      ver Resend más abajo). Mientras tanto, el admin del club puede crearle otra cuenta.
+- [x] **Olvidé mi contraseña (03/12/2026):** link en `/acceder` → `/olvide-contrasena` manda un
+      link de un solo uso (1 hora) a `/restablecer?token=`. Además, el Admin CMD o el admin del
+      club pueden generar ese link desde la lista de usuarios y mandarlo por WhatsApp
+      («Link de contraseña»), que sirve aunque el mail no esté configurado (`lib/data/reset.ts`).
+  - [ ] Para que el mail salga de verdad: `RESEND_API_KEY` y `EMAIL_FROM` en Vercel (ver abajo).
 
 ## 2b. Gimnasios — flujo completo
 

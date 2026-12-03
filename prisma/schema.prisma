@@ -98,6 +98,9 @@ model Usuario {
   activo            Boolean       @default(true)
   emailVerificadoEn DateTime?
   verifToken        String?       @unique
+  // "Olvidé mi contraseña": token de un solo uso y hasta cuándo sirve.
+  resetToken        String?       @unique
+  resetHasta        DateTime?
   organizacionId    String?
   organizacion      Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
   deportista        Deportista?

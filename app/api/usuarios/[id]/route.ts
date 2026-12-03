@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireApi, json, handler, ApiError } from "@/lib/api";
+import { crearLinkReset } from "@/lib/data/reset";
 
 export const runtime = "nodejs";
 
@@ -21,6 +22,13 @@ export const PATCH = handler(async (req: NextRequest, ctx: { params: { id: strin
     if (u.rol === "ADMIN_CMD" || (u.rol === "ADMIN_ORG" && u.id !== s.sub)) {
       throw new ApiError(403, "No podés modificar a otro administrador.");
     }
+  }
+
+  // Link de un solo uso para que la persona ponga su contraseña (se manda por WhatsApp).
+  if (b.generarLink) {
+    if (!u.activo) throw new ApiError(400, "El usuario está dado de baja.");
+    const url = await crearLinkReset(u.id, req.nextUrl.origin);
+    return json({ ok: true, url });
   }
 
   const data: Record<string, unknown> = {};

@@ -7,6 +7,9 @@ function isProtected(pathname: string): boolean {
   if (pathname.startsWith("/app")) return true;
   if (pathname.startsWith("/api")) {
     if (pathname.startsWith("/api/auth/login")) return false;
+    // Olvidé mi contraseña / poner una nueva con el link (no requieren sesión).
+    if (pathname.startsWith("/api/auth/olvide")) return false;
+    if (pathname.startsWith("/api/auth/restablecer")) return false;
     if (pathname.startsWith("/api/setup")) return false;
     if (pathname.startsWith("/api/registro")) return false;
     // Alta de deportistas con el link de invitación del club (valida el código).

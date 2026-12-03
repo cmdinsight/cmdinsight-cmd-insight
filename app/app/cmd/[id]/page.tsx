@@ -92,7 +92,7 @@ export default async function OrgDetailPage({ params }: { params: { id: string }
                       {!u.activo && " · dado de baja"}
                     </div>
                   </div>
-                  <UsuarioAcciones id={u.id} activo={u.activo} esYo={u.id === s.sub} />
+                  <UsuarioAcciones id={u.id} activo={u.activo} esYo={u.id === s.sub} nombre={u.nombre} />
                 </div>
               ))}
               {org.usuarios.length === 0 && <div className="p-3 text-sm text-slatey">Sin usuarios.</div>}
