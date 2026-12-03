@@ -61,6 +61,11 @@ export default function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        <div className="mt-1 text-right">
+          <a href="/olvide-contrasena" className="text-xs font-semibold text-navy underline">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
       </div>
       {error && <p className="text-sm font-medium text-[#b91c1c]">{error}</p>}
       <button type="submit" disabled={loading} className="btn btn-primary w-full disabled:opacity-60">
