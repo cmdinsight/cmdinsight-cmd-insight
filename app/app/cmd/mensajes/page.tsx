@@ -13,7 +13,7 @@ export default async function MensajesPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/app/cmd" className="text-sm text-slatey hover:underline">← Organizaciones</Link>
+      <Link href="/app/cmd" className="text-sm text-slatey hover:underline">← Resumen</Link>
       <h1 className="mt-3 font-display text-2xl font-extrabold text-ink">
         Mensajes de contacto ({mensajes.length})
       </h1>

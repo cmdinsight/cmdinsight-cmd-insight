@@ -74,6 +74,12 @@ El Plan Club va incluido sin costo para clubes con cobertura médica CMD *durant
       `/app/cmd/<id>`). Se manda al grupo de WhatsApp del plantel; cada deportista elige su
       nombre de la lista (o lo escribe si no está) y se crea su cuenta con email y contraseña.
       Se puede cambiar (el anterior deja de andar) o desactivar. Lógica en `lib/data/invitacion.ts`.
+- [x] **Panel de CMD (03/12/2026):** `/app/cmd` es un resumen con clientes por tipo, altas
+      en 30 días, ingreso mensual estimado (`lib/ingresos.ts`), cobrado por dLocal, bonificado
+      (cortesías), uso (deportistas que cargaron en 7 días) y la lista de clientes con filtro y
+      búsqueda. Ficha del cliente con precio acordado (`Organizacion.precioMensual`), accesos
+      (nueva contraseña, dar de baja, crear usuario de cualquier rol) y link de invitación.
+      `/app/cmd/usuarios` busca usuarios de todos los clientes.
 - [ ] Recuperar contraseña: hoy no hay "olvidé mi contraseña" (depende de que salga el mail,
       ver Resend más abajo). Mientras tanto, el admin del club puede crearle otra cuenta.
 

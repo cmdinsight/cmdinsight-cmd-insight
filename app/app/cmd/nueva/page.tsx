@@ -8,10 +8,10 @@ export default async function NuevaOrgPage() {
   await requireRole("ADMIN_CMD");
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/app/cmd" className="text-sm text-slatey hover:underline">← Organizaciones</Link>
-      <h1 className="mt-3 font-display text-2xl font-extrabold text-ink">Nueva organización</h1>
+      <Link href="/app/cmd" className="text-sm text-slatey hover:underline">← Resumen</Link>
+      <h1 className="mt-3 font-display text-2xl font-extrabold text-ink">Nuevo cliente</h1>
       <p className="mt-1 text-sm text-slatey">
-        Se crea la organización y su primer usuario administrador, que ya puede iniciar sesión.
+        Club, gimnasio o deportista individual. Se crea con su primer usuario administrador, que ya puede entrar con ese email y contraseña.
       </p>
       <div className="mt-6">
         <OrgForm />
