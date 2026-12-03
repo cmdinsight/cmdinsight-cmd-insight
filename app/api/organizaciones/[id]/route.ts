@@ -19,6 +19,14 @@ export const PATCH = handler(async (req: NextRequest, ctx: { params: { id: strin
       ...(b.trialHasta !== undefined
         ? { trialHasta: b.trialHasta ? new Date(b.trialHasta) : null }
         : {}),
+      ...(b.precioMensual !== undefined
+        ? {
+            precioMensual:
+              b.precioMensual === null || b.precioMensual === ""
+                ? null
+                : Math.max(0, Math.round(Number(b.precioMensual)) || 0),
+          }
+        : {}),
       ...(b.notas !== undefined ? { notas: b.notas?.toString().trim() || null } : {}),
     },
   });

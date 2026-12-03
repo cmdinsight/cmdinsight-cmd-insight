@@ -14,6 +14,7 @@ interface Org {
   cmdCubierta: boolean;
   trialHasta: string | Date | null;
   notas: string | null;
+  precioMensual?: number | null;
 }
 
 export function OrgEditor({ org }: { org: Org }) {
@@ -26,13 +27,14 @@ export function OrgEditor({ org }: { org: Org }) {
     org.trialHasta ? new Date(org.trialHasta).toISOString().slice(0, 10) : "",
   );
   const [notas, setNotas] = useState(org.notas ?? "");
+  const [precio, setPrecio] = useState(org.precioMensual != null ? String(org.precioMensual) : "");
 
   // Siempre mostrar el plan actual, aunque no sea "típico" para el tipo de organización.
   const planesBase = planesParaTipo(org.tipo);
   const planes = planesBase.includes(org.plan) ? planesBase : [org.plan, ...planesBase];
 
   return (
-    <div className="card max-w-lg p-6">
+    <div className="card p-6">
       <div className="space-y-4">
         <Row label="Nombre">
           <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} />
@@ -44,7 +46,19 @@ export function OrgEditor({ org }: { org: Org }) {
           <input type="checkbox" className="h-4 w-4" checked={cmdCubierta} onChange={(e) => setCmdCubierta(e.target.checked)} />
           Cubierta por CMD en cancha
         </label>
-        <Row label="Trial hasta">
+        <Row label="Precio acordado por mes ($, opcional)">
+          <input
+            className="input max-w-[200px]"
+            inputMode="numeric"
+            placeholder="Precio de lista"
+            value={precio}
+            onChange={(e) => setPrecio(e.target.value.replace(/[^0-9]/g, ""))}
+          />
+          <p className="mt-1 text-xs text-slatey">
+            Dejalo vacío para usar el precio de lista del plan. Se usa para el ingreso estimado.
+          </p>
+        </Row>
+        <Row label="Prueba hasta">
           <input type="date" className="input max-w-[200px]" value={trialHasta} onChange={(e) => setTrialHasta(e.target.value)} />
         </Row>
         <Row label="Notas">
@@ -59,7 +73,14 @@ export function OrgEditor({ org }: { org: Org }) {
               `/api/organizaciones/${org.id}`,
               {
                 method: "PATCH",
-                body: { nombre, plan, cmdCubierta, trialHasta: trialHasta || null, notas },
+                body: {
+                  nombre,
+                  plan,
+                  cmdCubierta,
+                  trialHasta: trialHasta || null,
+                  notas,
+                  precioMensual: precio === "" ? null : Number(precio),
+                },
               },
               () => {
                 setOk("Guardado.");

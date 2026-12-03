@@ -78,6 +78,9 @@ model Organizacion {
   // Link de invitación para que los deportistas del club se creen su cuenta
   // solos (/unirse/<codigo>). Null = sin link activo.
   codigoInvitacion String? @unique
+  // Precio mensual acordado en pesos (null = precio de lista del plan).
+  // Sirve para el ingreso estimado del panel de CMD (ej. un club con precio especial).
+  precioMensual Int?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   usuarios    Usuario[]

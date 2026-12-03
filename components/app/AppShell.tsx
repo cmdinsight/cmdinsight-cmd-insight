@@ -29,7 +29,8 @@ function navFor(rol: Rol, athleteIndividual: boolean): NavItem[] {
       ];
     case "ADMIN_CMD":
       return [
-        { href: "/app/cmd", label: "Organizaciones" },
+        { href: "/app/cmd", label: "Resumen" },
+        { href: "/app/cmd/usuarios", label: "Usuarios" },
         { href: "/app/cmd/cobros", label: "Cobros" },
         { href: "/app/cmd/mensajes", label: "Mensajes" },
         { href: "/app/plantel", label: "Plantel" },
