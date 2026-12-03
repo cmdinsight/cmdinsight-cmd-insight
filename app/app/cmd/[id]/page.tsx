@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ROL_LABEL } from "@/lib/roles";
 import { OrgEditor } from "@/components/app/OrgEditor";
+import { InvitacionCard } from "@/components/app/InvitacionCard";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,12 @@ export default async function OrgDetailPage({ params }: { params: { id: string }
           </ul>
         </div>
       </div>
+
+      {org.tipo !== "INDIVIDUAL" && (
+        <div className="mt-6">
+          <InvitacionCard codigo={org.codigoInvitacion} orgId={org.id} orgNombre={org.nombre} />
+        </div>
+      )}
     </div>
   );
 }

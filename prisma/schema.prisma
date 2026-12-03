@@ -75,6 +75,9 @@ model Organizacion {
   trialHasta  DateTime?
   cmdCubierta Boolean      @default(false)
   notas       String?
+  // Link de invitación para que los deportistas del club se creen su cuenta
+  // solos (/unirse/<codigo>). Null = sin link activo.
+  codigoInvitacion String? @unique
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   usuarios    Usuario[]

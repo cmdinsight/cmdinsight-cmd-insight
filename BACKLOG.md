@@ -67,7 +67,17 @@ El Plan Club va incluido sin costo para clubes con cobertura médica CMD *durant
 - [x] Panel de cobros para Admin CMD del plan individual (`/app/cmd/cobros`). Clubes y gimnasios
       siguen fuera (link de pago, más adelante).
 
-## 2. Gimnasios — flujo completo
+## 2. Clubes y gimnasios — alta de deportistas
+
+- [x] **Link de invitación (03/12/2026):** cada club/gimnasio tiene un link
+      `insight.cmdtech.uy/unirse/<código>` (se crea en el panel de la organización o en
+      `/app/cmd/<id>`). Se manda al grupo de WhatsApp del plantel; cada deportista elige su
+      nombre de la lista (o lo escribe si no está) y se crea su cuenta con email y contraseña.
+      Se puede cambiar (el anterior deja de andar) o desactivar. Lógica en `lib/data/invitacion.ts`.
+- [ ] Recuperar contraseña: hoy no hay "olvidé mi contraseña" (depende de que salga el mail,
+      ver Resend más abajo). Mientras tanto, el admin del club puede crearle otra cuenta.
+
+## 2b. Gimnasios — flujo completo
 
 - [ ] Onboarding de socios (alta masiva + ficha médica básica al registrarse).
 - [ ] Evaluación médica inicial obligatoria al dar de alta un socio.
