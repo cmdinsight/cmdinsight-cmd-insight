@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLAN_LABEL } from "@/lib/planes";
+import { InvitacionCard } from "@/components/app/InvitacionCard";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,12 @@ export default async function OrganizacionPage() {
           <div className="text-xs text-slatey">Grupos / categorías</div>
         </div>
       </div>
+
+      {org.tipo !== "INDIVIDUAL" && (
+        <div className="mt-6">
+          <InvitacionCard codigo={org.codigoInvitacion} orgNombre={org.nombre} />
+        </div>
+      )}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Link href="/app/organizacion/deportistas" className="card p-5 hover:shadow-pop">

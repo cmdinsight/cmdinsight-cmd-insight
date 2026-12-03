@@ -9,6 +9,8 @@ function isProtected(pathname: string): boolean {
     if (pathname.startsWith("/api/auth/login")) return false;
     if (pathname.startsWith("/api/setup")) return false;
     if (pathname.startsWith("/api/registro")) return false;
+    // Alta de deportistas con el link de invitación del club (valida el código).
+    if (pathname.startsWith("/api/unirse")) return false;
     if (pathname.startsWith("/api/contacto")) return false;
     // Aviso de dLocal Go: solo dispara una consulta a dLocal, no confía en el cuerpo.
     if (pathname.startsWith("/api/dlocal/")) return false;
