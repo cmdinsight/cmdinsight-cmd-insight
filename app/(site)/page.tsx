@@ -4,9 +4,9 @@ import InteractiveScore from "@/components/demo/InteractiveScore";
 
 const PROBLEMAS = [
   { t: "Fatiga y estrés sin registrar", d: "La carga mental y física se acumula sin que nadie la mida. Cuando se nota, ya es tarde." },
-  { t: "Mal descanso", d: "Noches de sueño pobre sostenidas son uno de los predictores más fuertes de lesión muscular." },
+  { t: "Mal descanso", d: "Dormir menos de 8 horas se asocia con hasta 1,7 veces más lesiones." },
   { t: "Picos de carga bruscos", d: "Un salto repentino en el volumen de entrenamiento dispara el riesgo en los días siguientes." },
-  { t: "Dolor no reportado", d: "El jugador “aguanta” una molestia hasta que se transforma en lesión y baja tres semanas." },
+  { t: "Dolor no reportado", d: "El jugador “aguanta” una molestia hasta que se transforma en una lesión que lo deja afuera varias semanas." },
 ];
 
 const PILARES = [
@@ -80,7 +80,7 @@ export default function HomePage() {
             <div className="mt-10 grid max-w-lg grid-cols-3 gap-3">
               <Stat value="3" label="formularios simples" />
               <Stat value="2 min" label="por día" />
-              <Stat value="7–10 días" label="de anticipación" />
+              <Stat value="0–7" label="score de riesgo diario" />
             </div>
           </div>
 
@@ -93,7 +93,7 @@ export default function HomePage() {
               {[
                 { c: "risk-low", n: "0–2", t: "Riesgo bajo", d: "Entrena normal, sin restricciones." },
                 { c: "risk-mod", n: "3–4", t: "Riesgo moderado", d: "Vigilar, ajustar carga, recuperación activa." },
-                { c: "risk-high", n: "5–7", t: "Riesgo alto", d: "Probable lesión en 7–10 días: reducir carga y evaluación médica." },
+                { c: "risk-high", n: "5–7", t: "Riesgo alto", d: "Señales de riesgo acumulado: reducir carga y evaluación médica." },
               ].map((r) => (
                 <div key={r.n} className="flex items-start gap-3 rounded-xl border border-line p-3">
                   <span className={`risk-dot mt-1.5 ${r.c}`} style={{ background: "currentColor" }} />
