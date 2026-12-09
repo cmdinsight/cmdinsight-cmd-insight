@@ -44,7 +44,7 @@ export function recomendaciones(
       categoria: "general",
       titulo: "Reunión cuerpo técnico + médico en las próximas 24 h",
       detalle:
-        "El score indica alta probabilidad de lesión en 7–10 días. Definir un plan de carga individualizado, acordar restricciones y reevaluar en 48 h.",
+        "El score muestra varias señales de riesgo a la vez. Definir un plan de carga individualizado, acordar restricciones y reevaluar en 48 h.",
     });
   } else if (nivel === "moderado") {
     items.push({
