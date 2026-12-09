@@ -4,7 +4,7 @@
 //
 //   0–2  🟢 Riesgo bajo       Entrena normal, sin restricciones
 //   3–4  🟡 Riesgo moderado   Vigilar, ajustar carga, recuperación activa
-//   5–7  🔴 Riesgo alto       Alta probabilidad de lesión en 7–10 días
+//   5–7  🔴 Riesgo alto       Varias señales de riesgo a la vez
 //
 // El módulo es puro: mismas entradas → mismas salidas (sirve en server y cliente).
 
@@ -236,7 +236,7 @@ export function semaphore(score: number): Semaphore {
     color: "high",
     label: "Riesgo alto",
     emoji: "🔴",
-    significado: "Alta probabilidad de lesión en 7–10 días.",
+    significado: "Varias señales de riesgo a la vez.",
     accion: "Reducir carga y coordinar evaluación médica.",
   };
 }

@@ -129,7 +129,7 @@ export function analyzeTrend(
       "Datos insuficientes para análisis de tendencia. Se necesitan al menos 7 días de control diario.";
   } else if (factors.length >= 2) {
     narrative =
-      "Riesgo alto de lesión en los próximos 7–10 días: se combinan varios factores de tendencia. Reducir carga y coordinar evaluación médica.";
+      "Riesgo alto: se combinan varios factores de tendencia. Reducir carga y coordinar evaluación médica.";
   } else if (factors.length === 1) {
     narrative =
       "Un factor de tendencia activo. Vigilar de cerca y ajustar la carga en los próximos días.";

@@ -22,7 +22,7 @@ const SUBSCORES = [
       ["1.21 – 1.3", "1 pt"],
       ["> 1.3", "2 pts"],
     ],
-    note: "Zona óptima de referencia: 0.8 – 1.3. Período de calibración: los primeros ~14 días de registro este sub-score queda en 0, porque la carga crónica todavía se está construyendo y el ratio se dispararía solo. Los otros tres factores cuentan desde el día 1.",
+    note: "Zona óptima de referencia: 0.8 – 1.3 (Gabbett, 2016). Es una referencia orientativa, no un umbral validado. Período de calibración: los primeros ~14 días de registro este sub-score queda en 0, porque la carga crónica todavía se está construyendo y el ratio se dispararía solo. Los otros tres factores cuentan desde el día 1.",
   },
   {
     t: "IFS · Índice de fatiga subjetiva",
@@ -62,7 +62,7 @@ export default function ComoFuncionaPage() {
         <div className="wrap">
           <div className="eyebrow">Cómo funciona</div>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold text-ink sm:text-5xl">
-            Un score de 0 a 7, calculado con evidencia y sin caja negra
+            Un score de 0 a 7, basado en indicadores de la literatura y sin caja negra
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-slatey">
             El score total es la suma de cuatro sub-scores. Cada uno se basa en indicadores usados
@@ -90,7 +90,7 @@ export default function ComoFuncionaPage() {
                 {[
                   ["0–2", "risk-low", "Riesgo bajo", "Sin señales de acumulación relevantes.", "Entrena normal, sin restricciones."],
                   ["3–4", "risk-mod", "Riesgo moderado", "Hay señales de carga o fatiga acumulada.", "Vigilar, ajustar carga y priorizar recuperación activa."],
-                  ["5–7", "risk-high", "Riesgo alto", "Alta probabilidad de lesión en 7–10 días.", "Reducir carga y coordinar evaluación médica."],
+                  ["5–7", "risk-high", "Riesgo alto", "Varias señales de riesgo a la vez.", "Reducir carga y coordinar evaluación médica."],
                 ].map((r) => (
                   <tr key={r[0]} className="border-b border-line align-top">
                     <td className="py-4 pr-4 font-display font-bold text-ink">{r[0]}</td>
