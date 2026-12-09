@@ -108,7 +108,13 @@ export async function unirseConCodigo(i: UnirseInput) {
     });
 
     if (deportistaId) {
-      await tx.deportista.update({ where: { id: deportistaId }, data: { usuarioId: usuario.id } });
+      // Solo si sigue sin cuenta: si dos personas eligen el mismo nombre a la
+      // vez, la segunda recibe el aviso en vez de quedar con una cuenta sin perfil.
+      const r = await tx.deportista.updateMany({
+        where: { id: deportistaId, usuarioId: null },
+        data: { usuarioId: usuario.id },
+      });
+      if (r.count === 0) throw new ApiError(409, "Ese nombre ya tiene una cuenta. Si sos vos, probá acceder.");
     } else {
       await tx.deportista.create({
         data: { nombre, organizacionId: org.id, usuarioId: usuario.id, perfil: perfilDefault as never },

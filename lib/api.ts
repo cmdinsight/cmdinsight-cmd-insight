@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { COOKIE_NAME, verifySession, type SessionPayload } from "./session";
 import type { Rol } from "./roles";
+import { sesionVigente } from "./data/sesion";
 
 export function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status });
@@ -12,7 +13,8 @@ export function json(data: unknown, status = 200) {
 export async function apiSession(): Promise<SessionPayload | null> {
   const token = cookies().get(COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifySession(token);
+  // Rol, organización y estado (activo) se leen de la base, no de la cookie.
+  return sesionVigente(await verifySession(token));
 }
 
 export class ApiError extends Error {

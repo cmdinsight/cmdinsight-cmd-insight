@@ -4,10 +4,19 @@ import { getDeportistaFull } from "./deportistas";
 import type { PainZone, TipoDolor } from "@/lib/score/types";
 import { SPECIAL_EVENT_TYPES } from "@/lib/score/types";
 import { ApiError } from "@/lib/api";
+import { hoyISO, sumarDias } from "@/lib/fechas";
 
 function day(dateISO: string): Date {
-  const d = new Date(dateISO + "T00:00:00Z");
-  if (Number.isNaN(d.getTime())) throw new ApiError(400, "Fecha inválida.");
+  const iso = String(dateISO ?? "");
+  const d = new Date(iso + "T00:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || Number.isNaN(d.getTime())) {
+    throw new ApiError(400, "Fecha inválida.");
+  }
+  // Un control con fecha futura corre la "fecha de corte" del score y deja
+  // mal todos los cálculos. Se tolera un día por diferencias de reloj/huso.
+  const hoy = hoyISO();
+  if (iso > sumarDias(hoy, 1)) throw new ApiError(400, "La fecha no puede ser futura.");
+  if (iso < sumarDias(hoy, -365)) throw new ApiError(400, "La fecha es de hace más de un año.");
   return d;
 }
 

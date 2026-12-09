@@ -3,7 +3,8 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { listRosterWithRisk } from "@/lib/data/deportistas";
 import { TeamDashboard } from "@/components/roster/TeamDashboard";
-import { teamWeeklyLoad, emergentes, latestDate } from "@/lib/roster";
+import { teamWeeklyLoad, emergentes } from "@/lib/roster";
+import { hoyISO, fechaCorta } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
@@ -38,16 +39,19 @@ export default async function PlantelPage({
 
   const org = await prisma.organizacion.findUnique({ where: { id: orgId } });
   const roster = await listRosterWithRisk(orgId, searchParams.grupo ?? null);
-  const asOf = latestDate(roster, new Date().toISOString().slice(0, 10));
+  // El tablero es "de hoy": antes tomaba la fecha del último control cargado
+  // por cualquiera, y un plantel que dejó de cargar se veía como si estuviera al día.
+  const hoy = hoyISO();
 
   return (
     <TeamDashboard
       title={org?.nombre ?? "Plantel"}
-      asOfLabel={roster.length ? `Estado al ${asOf}` : "Sin datos todavía"}
+      asOfLabel={`Estado al ${fechaCorta(hoy, true)}`}
       linkBase="/app/plantel"
       players={roster}
-      weeklyLoad={teamWeeklyLoad(roster, asOf)}
-      emergentes={emergentes(roster, asOf)}
+      hoy={hoy}
+      weeklyLoad={teamWeeklyLoad(roster, hoy)}
+      emergentes={emergentes(roster, hoy)}
     />
   );
 }

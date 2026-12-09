@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { getMiDeportista } from "@/lib/data/deportistas";
 import { daysAgo } from "@/lib/score/engine";
 import { RiskBadge } from "@/components/risk/RiskBadge";
+import { hoyISO } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function MiPage() {
   }
 
   const individual = d.organizacion?.tipo === "INDIVIDUAL";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = hoyISO();
   const diasCompletados = new Set(
     d.dailyLogs.filter((l) => {
       const x = daysAgo(l.date, today);

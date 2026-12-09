@@ -4,6 +4,7 @@ import { RiskBadge, TrendArrow } from "@/components/risk/RiskBadge";
 import { SimpleBars } from "@/components/charts/Charts";
 import { resumenConducta } from "@/lib/score/recomendaciones";
 import type { EmergenteEntry } from "@/lib/roster";
+import { fechaCorta, sumarDias } from "@/lib/fechas";
 
 export type { EmergenteEntry };
 
@@ -14,7 +15,12 @@ export interface RosterEntry {
   dorsal: number | null;
   grupo?: string | null;
   risk: RiskResult;
+  /** Último control diario (AAAA-MM-DD). Solo en la plataforma real, no en la demo. */
+  ultimoControl?: string | null;
 }
+
+/** Días sin control a partir de los cuales el score deja de ser "de hoy". */
+const DIAS_SIN_DATOS = 7;
 
 export function TeamDashboard({
   title,
@@ -23,7 +29,10 @@ export function TeamDashboard({
   weeklyLoad,
   emergentes,
   linkBase,
+  hoy,
 }: {
+  /** Fecha de hoy (AAAA-MM-DD). Si viene, se marcan los deportistas sin datos recientes. */
+  hoy?: string;
   title: string;
   asOfLabel: string;
   players: RosterEntry[];
@@ -34,7 +43,11 @@ export function TeamDashboard({
   const ranked = [...players].sort((a, b) => b.risk.score - a.risk.score);
   const total = players.length || 1;
 
-  const disponibles = players.filter((p) => p.risk.score < 3).length;
+  // Un deportista que no carga controles hace días no está "disponible": no sabemos.
+  const sinDatos = (p: RosterEntry) =>
+    !!hoy && (!p.ultimoControl || p.ultimoControl < sumarDias(hoy, -(DIAS_SIN_DATOS - 1)));
+  const sinDatosN = players.filter(sinDatos).length;
+  const disponibles = players.filter((p) => p.risk.score < 3 && !sinDatos(p)).length;
   const recuperacion = players.filter((p) => p.risk.score >= 3 && p.risk.score < 5).length;
   const riesgo = players.filter((p) => p.risk.score >= 5).length;
 
@@ -52,6 +65,12 @@ export function TeamDashboard({
           <p className="text-sm text-slatey">
             {asOfLabel} · {players.length} {players.length === 1 ? "deportista" : "deportistas"}
           </p>
+          {sinDatosN > 0 && (
+            <p className="mt-1 text-sm font-semibold risk-mod">
+              {sinDatosN} {sinDatosN === 1 ? "deportista no cargó" : "deportistas no cargaron"} controles
+              en los últimos {DIAS_SIN_DATOS} días: su riesgo no está al día.
+            </p>
+          )}
         </div>
       </div>
 
@@ -64,7 +83,7 @@ export function TeamDashboard({
           {/* Informe de lunes */}
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
-              { t: "Disponibles", n: disponibles, c: "risk-low", d: "Score 0–2" },
+              { t: "Disponibles", n: disponibles, c: "risk-low", d: sinDatosN > 0 ? "Score 0–2 y con datos al día" : "Score 0–2" },
               { t: "En recuperación", n: recuperacion, c: "risk-mod", d: "Score 3–4" },
               { t: "En riesgo", n: riesgo, c: "risk-high", d: "Score 5–7" },
             ].map((k) => (
@@ -133,6 +152,13 @@ export function TeamDashboard({
                             {p.dorsal != null ? `#${p.dorsal} · ` : ""}
                             {p.posicion || p.grupo || "—"}
                           </div>
+                          {hoy && (
+                            <div className={`text-xs ${sinDatos(p) ? "risk-mod font-semibold" : "text-slatey"}`}>
+                              {p.ultimoControl
+                                ? `Último control: ${fechaCorta(p.ultimoControl)}`
+                                : "Sin controles cargados"}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <RiskBadge score={p.risk.score} />
@@ -146,7 +172,7 @@ export function TeamDashboard({
                             : "—"}
                         </td>
                         <td className="px-4 py-3">
-                          <span className={p.risk.acwr.inOptimalZone ? "text-slatey" : "risk-high font-semibold"}>
+                          <span className={p.risk.acwr.inOptimalZone || !p.risk.acwr.ratio ? "text-slatey" : "risk-high font-semibold"}>
                             {p.risk.acwr.ratio ? p.risk.acwr.ratio.toFixed(2) : "—"}
                           </span>
                         </td>
@@ -185,7 +211,7 @@ export function TeamDashboard({
               <ul className="mt-3 divide-y divide-line">
                 {emergentes.map((e, i) => (
                   <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
-                    <span className="text-xs text-slatey">{e.date}</span>
+                    <span className="text-xs text-slatey">{fechaCorta(e.date)}</span>
                     <Link href={`${linkBase}/${e.id}`} className="font-semibold text-ink hover:underline">
                       {e.nombre}
                     </Link>

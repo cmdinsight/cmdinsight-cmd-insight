@@ -35,22 +35,37 @@ export interface DeportistaInput {
   perfil?: string | null;
 }
 
+/** El grupo tiene que ser de la misma organización que el deportista. */
+async function grupoDeLaOrg(grupoId: unknown, orgId: string): Promise<string | null> {
+  if (!grupoId) return null;
+  const g = await prisma.grupo.findUnique({ where: { id: String(grupoId) } });
+  if (!g || g.organizacionId !== orgId) throw new ApiError(400, "Ese grupo no es de esta organización.");
+  return g.id;
+}
+
 export async function crearDeportista(orgId: string, i: DeportistaInput) {
   const nombre = String(i.nombre ?? "").trim();
   if (!nombre) throw new ApiError(400, "El nombre es obligatorio.");
+  const grupoId = await grupoDeLaOrg(i.grupoId, orgId);
   return prisma.deportista.create({
     data: {
       organizacionId: orgId,
       nombre,
       posicion: i.posicion?.toString().trim() || null,
       dorsal: i.dorsal != null && !Number.isNaN(Number(i.dorsal)) ? Math.round(Number(i.dorsal)) : null,
-      grupoId: i.grupoId || null,
+      grupoId,
       perfil: perfilValido(i.perfil) as any,
     },
   });
 }
 
 export async function actualizarDeportista(id: string, i: Partial<DeportistaInput> & { activo?: boolean }) {
+  let grupoId: string | null | undefined = undefined;
+  if (i.grupoId !== undefined) {
+    const d = await prisma.deportista.findUnique({ where: { id }, select: { organizacionId: true } });
+    if (!d) throw new ApiError(404, "Deportista no encontrado.");
+    grupoId = await grupoDeLaOrg(i.grupoId, d.organizacionId);
+  }
   return prisma.deportista.update({
     where: { id },
     data: {
@@ -59,7 +74,7 @@ export async function actualizarDeportista(id: string, i: Partial<DeportistaInpu
       ...(i.dorsal !== undefined
         ? { dorsal: i.dorsal != null && !Number.isNaN(Number(i.dorsal)) ? Math.round(Number(i.dorsal)) : null }
         : {}),
-      ...(i.grupoId !== undefined ? { grupoId: i.grupoId || null } : {}),
+      ...(grupoId !== undefined ? { grupoId } : {}),
       ...(i.perfil !== undefined ? { perfil: perfilValido(i.perfil) as any } : {}),
       ...(i.activo !== undefined ? { activo: !!i.activo } : {}),
     },
@@ -92,25 +107,40 @@ export async function crearUsuario(creador: SessionPayload, orgId: string, i: Us
   const existe = await prisma.usuario.findUnique({ where: { email } });
   if (existe) throw new ApiError(409, "Ya existe un usuario con ese email.");
 
-  const passwordHash = await bcrypt.hash(password, 10);
-  const usuario = await prisma.usuario.create({
-    // Alta hecha por un administrador → email ya considerado verificado.
-    data: {
-      nombre,
-      email,
-      passwordHash,
-      rol: i.rol,
-      organizacionId: orgId,
-      emailVerificadoEn: new Date(),
-    },
-  });
-
-  if (i.rol === "DEPORTISTA" && i.deportistaId) {
-    await assertDeportistaEnOrg(i.deportistaId, orgId, creador.rol === "ADMIN_CMD");
-    await prisma.deportista.update({ where: { id: i.deportistaId }, data: { usuarioId: usuario.id } });
+  // Validar el deportista ANTES de crear la cuenta: antes, si el deportista no
+  // era de la organización, la cuenta quedaba creada igual y sin perfil.
+  const deportistaId = i.rol === "DEPORTISTA" && i.deportistaId ? String(i.deportistaId) : null;
+  if (deportistaId) {
+    const d = await prisma.deportista.findUnique({ where: { id: deportistaId } });
+    if (!d || d.organizacionId !== orgId) throw new ApiError(403, "Ese deportista no es de esta organización.");
+    if (d.usuarioId) throw new ApiError(409, "Ese deportista ya tiene una cuenta.");
   }
 
-  return usuario;
+  const passwordHash = await bcrypt.hash(password, 10);
+  return prisma.$transaction(async (tx) => {
+    const usuario = await tx.usuario.create({
+      // Alta hecha por un administrador → email ya considerado verificado.
+      data: {
+        nombre,
+        email,
+        passwordHash,
+        rol: i.rol,
+        organizacionId: orgId,
+        emailVerificadoEn: new Date(),
+      },
+    });
+
+    if (deportistaId) {
+      // Solo si sigue sin cuenta (evita que dos altas simultáneas se pisen).
+      const r = await tx.deportista.updateMany({
+        where: { id: deportistaId, usuarioId: null },
+        data: { usuarioId: usuario.id },
+      });
+      if (r.count === 0) throw new ApiError(409, "Ese deportista ya tiene una cuenta.");
+    }
+
+    return usuario;
+  });
 }
 
 /** CSV: nombre,posicion,dorsal,grupo  (una fila por deportista; encabezado opcional). */
