@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { PerfilDeportista, SpecialEventType } from "@/lib/score/types";
 import { getPerfil } from "@/lib/score/perfiles";
 import { MultiChips } from "@/components/demo/fields";
+import { hoyLocalISO } from "@/lib/fechas";
 
 export function RegistrarEvento({
   deportistaId,
@@ -15,7 +16,7 @@ export function RegistrarEvento({
 }) {
   const router = useRouter();
   const eventos = getPerfil(perfil).eventos;
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
+  const [fecha, setFecha] = useState(hoyLocalISO());
   const [tipos, setTipos] = useState<SpecialEventType[]>([]);
   const [comentario, setComentario] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "ok" | "error">("idle");
@@ -47,7 +48,7 @@ export function RegistrarEvento({
       <div className="mt-3 space-y-3">
         <div>
           <label className="label">Fecha</label>
-          <input type="date" className="input max-w-[200px]" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+          <input type="date" className="input max-w-[200px]" max={hoyLocalISO()} value={fecha} onChange={(e) => setFecha(e.target.value)} />
         </div>
         <div>
           <label className="label">Tipo de evento</label>

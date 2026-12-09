@@ -6,6 +6,7 @@ import { requireApi, json, handler, ApiError } from "@/lib/api";
 export const runtime = "nodejs";
 
 const TIPOS = new Set(["CLUB", "GIMNASIO", "INDIVIDUAL"]);
+const PLANES = new Set(["TRIAL", "CORTESIA_CMD", "CLUB_MENSUAL", "GIMNASIO", "INDIVIDUAL"]);
 
 export const GET = handler(async () => {
   await requireApi("ADMIN_CMD");
@@ -23,6 +24,7 @@ export const POST = handler(async (req: NextRequest) => {
   const nombre = String(b.nombre ?? "").trim();
   const tipo = String(b.tipo ?? "");
   if (!nombre || !TIPOS.has(tipo)) throw new ApiError(400, "Nombre y tipo (CLUB / GIMNASIO / INDIVIDUAL).");
+  if (b.plan && !PLANES.has(String(b.plan))) throw new ApiError(400, "Plan inválido.");
 
   const adminNombre = String(b.adminNombre ?? "").trim();
   const adminEmail = String(b.adminEmail ?? "").toLowerCase().trim();
@@ -38,7 +40,7 @@ export const POST = handler(async (req: NextRequest) => {
     data: {
       nombre,
       tipo: tipo as never,
-      plan: b.plan && typeof b.plan === "string" ? (b.plan as never) : "TRIAL",
+      plan: (PLANES.has(String(b.plan)) ? b.plan : "TRIAL") as never,
       cmdCubierta: !!b.cmdCubierta,
       trialHasta: new Date(Date.now() + 30 * 86_400_000),
     },

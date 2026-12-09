@@ -10,6 +10,7 @@ import type {
   TipoDolor,
 } from "@/lib/score/types";
 import { zonaToLabel } from "./zonas";
+import { hoyISO, sumarDias } from "@/lib/fechas";
 import type {
   ControlDiario,
   ControlSemanal,
@@ -55,6 +56,36 @@ export function mapSemanal(w: ControlSemanal): WeeklyLog {
   };
 }
 
+/**
+ * Fecha de corte del score: el último control diario o el último evento, lo
+ * que sea más reciente (sin pasar de hoy). Antes era solo el último control:
+ * si el médico registraba una lesión de un deportista que no venía cargando
+ * controles, el evento quedaba "en el futuro" y no sumaba al riesgo.
+ */
+function fechaDeCorte(dailyLogs: DailyLog[], events: SpecialEvent[]): string | undefined {
+  const tope = sumarDias(hoyISO(), 1);
+  let max = "";
+  for (const l of dailyLogs) if (l.date <= tope && l.date > max) max = l.date;
+  for (const e of events) if (e.date <= tope && e.date > max) max = e.date;
+  return max || undefined;
+}
+
+/** Último control diario (AAAA-MM-DD) o null. */
+function ultimoControl(dailyLogs: DailyLog[]): string | null {
+  let max = "";
+  for (const l of dailyLogs) if (l.date > max) max = l.date;
+  return max || null;
+}
+
+/**
+ * Controles que necesita el tablero del plantel por deportista: el score mira
+ * hasta 35 días hacia atrás (ACWR de 28 días + comparación con hace 7) y hay
+ * como mucho un control por día. Se toman los últimos, no "desde hoy", para que
+ * el score de alguien que dejó de cargar no cambie.
+ */
+const CONTROLES_PLANTEL = 60;
+const EVENTOS_PLANTEL = 30;
+
 export interface DeportistaConRiesgo {
   id: string;
   nombre: string;
@@ -66,6 +97,8 @@ export interface DeportistaConRiesgo {
   events: SpecialEvent[];
   risk: RiskResult;
   trend: TrendAnalysis;
+  /** Fecha del último control diario (null si nunca cargó). */
+  ultimoControl: string | null;
 }
 
 /** Plantel de una organización con el score de cada deportista. */
@@ -73,6 +106,8 @@ export async function listRosterWithRisk(
   organizacionId: string,
   grupoId?: string | null,
 ): Promise<DeportistaConRiesgo[]> {
+  // Solo la historia que hace falta: antes se traían todos los controles de
+  // todos los deportistas desde el primer día (se iba a poner lento).
   const deportistas = await prisma.deportista.findMany({
     where: {
       organizacionId,
@@ -81,15 +116,15 @@ export async function listRosterWithRisk(
     },
     include: {
       grupo: true,
-      controles: { orderBy: { fecha: "asc" } },
-      eventos: true,
+      controles: { orderBy: { fecha: "desc" }, take: CONTROLES_PLANTEL },
+      eventos: { orderBy: { fecha: "desc" }, take: EVENTOS_PLANTEL },
       semanales: { orderBy: { semanaInicio: "desc" }, take: 1 },
     },
     orderBy: { nombre: "asc" },
   });
 
   return deportistas.map((d) => {
-    const dailyLogs = d.controles.map(mapControl);
+    const dailyLogs = [...d.controles].reverse().map(mapControl);
     const events = d.eventos.map(mapEvento);
     const weekly = d.semanales[0] ? mapSemanal(d.semanales[0]) : null;
     const perfil = d.perfil as PerfilDeportista;
@@ -102,8 +137,9 @@ export async function listRosterWithRisk(
       perfil,
       dailyLogs,
       events,
-      risk: computeRisk({ dailyLogs, events, weekly, perfil }),
+      risk: computeRisk({ dailyLogs, events, weekly, perfil, asOf: fechaDeCorte(dailyLogs, events) }),
       trend: analyzeTrend(dailyLogs, events, undefined, perfil),
+      ultimoControl: ultimoControl(dailyLogs),
     };
   });
 }
@@ -136,8 +172,9 @@ export async function getDeportistaFull(id: string) {
     events,
     weekly,
     perfil,
-    risk: computeRisk({ dailyLogs, events, weekly, perfil }),
+    risk: computeRisk({ dailyLogs, events, weekly, perfil, asOf: fechaDeCorte(dailyLogs, events) }),
     trend: analyzeTrend(dailyLogs, events, undefined, perfil),
+    ultimoControl: ultimoControl(dailyLogs),
   };
 }
 

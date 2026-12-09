@@ -6,6 +6,7 @@ import { getPerfil } from "@/lib/score/perfiles";
 import { Field, ChipScale, SleepScale, YesNo } from "@/components/demo/fields";
 import { FormResult } from "@/components/demo/FormResult";
 import { FormConfirmacion } from "@/components/app/FormConfirmacion";
+import { hoyLocalISO } from "@/lib/fechas";
 
 export function ControlDiarioForm({ perfil }: { perfil: PerfilDeportista }) {
   const cfg = getPerfil(perfil);
@@ -58,7 +59,7 @@ export function ControlDiarioForm({ perfil }: { perfil: PerfilDeportista }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        date: new Date().toISOString().slice(0, 10),
+        date: hoyLocalISO(),
         rpe,
         minutes: Math.round(mins),
         dolor,

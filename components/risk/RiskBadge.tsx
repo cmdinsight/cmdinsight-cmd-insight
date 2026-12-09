@@ -17,7 +17,7 @@ export function RiskBadge({
 }) {
   const s = semaphore(score);
   return (
-    <span className={`risk-badge ${COLOR_CLASS[s.color]}`}>
+    <span className={`risk-badge whitespace-nowrap ${COLOR_CLASS[s.color]}`}>
       <span className="risk-dot" style={{ background: "currentColor" }} />
       {s.label}
       {showScore && <span className="opacity-70">· {score}/7</span>}

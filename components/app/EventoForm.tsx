@@ -6,6 +6,7 @@ import { getPerfil } from "@/lib/score/perfiles";
 import { Field, MultiChips } from "@/components/demo/fields";
 import { FormResult } from "@/components/demo/FormResult";
 import { FormConfirmacion } from "@/components/app/FormConfirmacion";
+import { hoyLocalISO } from "@/lib/fechas";
 
 export function EventoForm({ perfil }: { perfil: PerfilDeportista }) {
   const cfg = getPerfil(perfil);
@@ -34,7 +35,7 @@ export function EventoForm({ perfil }: { perfil: PerfilDeportista }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        date: new Date().toISOString().slice(0, 10),
+        date: hoyLocalISO(),
         tipos,
         comentario: comentario.trim() || null,
       }),

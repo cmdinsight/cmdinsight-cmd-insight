@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Field, ChipScale, YesNo } from "@/components/demo/fields";
 import { FormResult } from "@/components/demo/FormResult";
 import { FormConfirmacion } from "@/components/app/FormConfirmacion";
+import { hoyLocalISO, lunesDe } from "@/lib/fechas";
 
 function weekStartISO(): string {
-  const d = new Date();
-  const diff = (d.getUTCDay() + 6) % 7;
-  return new Date(d.getTime() - diff * 86_400_000).toISOString().slice(0, 10);
+  // Lunes de esta semana según el reloj del dispositivo (no en UTC).
+  return lunesDe(hoyLocalISO());
 }
 
 export default function ControlSemanalPage() {
